@@ -1,0 +1,1 @@
+https://cmu-sei.github.io/secure-coding-standards/sei-cert-cpp-coding-standard/

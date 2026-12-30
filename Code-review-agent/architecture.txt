@@ -1,0 +1,57 @@
+┌─────────────────────────────────────────────────────────────────────┐
+│                     CODE REVIEW AGENT PIPELINE                       │
+└─────────────────────────────────────────────────────────────────────┘
+
+INPUTS
+  ├─ GitHub Repository (iceoryx2)
+  ├─ PR Base/Head Branches (e.g., main → add_code_review_config)
+  ├─ Configuration (review-config.yaml)
+  └─ Build System (Bazel/CMake)
+       │
+       ▼
+┌──────────────────────────────────────────────────────────────────┐
+│             ORCHESTRATOR (review_orchestrator.py)                │
+│  - Coordinates entire pipeline                                  │
+│  - Manages build, analysis, reporting                           │
+└──────────────────────────────────────────────────────────────────┘
+       │
+       ├─── Step 1: PREPARE ─────────────────────────────────────┐
+       │    ├─ Get changed files (git diff)                      │
+       │    └─ Load review config (YAML)                         │
+       │                                                          │
+       ├─── Step 2: BUILD ──────────────────────────────────────┐
+       │    ├─ Detect build system (Bazel WORKSPACE.bazel)       │
+       │    ├─ Run: bazel build //:iceoryx2                      │
+       │    └─ Generate: build/compile_commands.json             │
+       │                 (via bazel-compilation-database)        │
+       │                                                          │
+       ├─── Step 3: ANALYZE ───────────────────────────────────┐
+       │    ├─ Compiler Analysis                                 │
+       │    │  └─ Parse compiler warnings from build logs        │
+       │    │                                                     │
+       │    ├─ Clang-Tidy                                        │
+       │    │  ├─ Input: compile_commands.json                   │
+       │    │  ├─ Run: clang-tidy -p build <changed_files>       │
+       │    │  └─ Parse: warnings/errors → Findings              │
+       │    │                                                     │
+       │    └─ Clang Static Analyzer (scan-build)                │
+       │       └─ Detects: NULL dereference, UB, memory leaks    │
+       │                                                          │
+       ├─── Step 4: NORMALIZE ─────────────────────────────────┐
+       │    ├─ Map rules to standards (AUTOSAR, MISRA)          │
+       │    ├─ Deduplicate findings by fingerprint              │
+       │    ├─ Filter to changed files only                     │
+       │    └─ Filter to new findings (baseline)                │
+       │                                                         │
+       ├─── Step 5: GENERATE OUTPUTS ──────────────────────────┐
+       │    ├─ SARIF Report (.sarif)                             │
+       │    ├─ JSON Results (results.json)                       │
+       │    ├─ Excel Report (.xlsx)                              │
+       │    └─ Markdown Report (.md)                             │
+       │                                                         │
+       └─── Step 6: REPORT TO GITHUB ──────────────────────────┐
+            ├─ GitHub Reporter (github_reporter.py)             │
+            ├─ Post Check Runs (summary)                        │
+            ├─ Post Inline Comments (file:line)                 │
+            ├─ Upload SARIF (Code Scanning tab)                 │
+            └─ Generate Artifacts                               │

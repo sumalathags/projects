@@ -1,0 +1,49 @@
+Implemented (Deterministic Layer)
+Core Infrastructure:
+
+Python 3 backend
+Bazel + CMake build integration with compile_commands.json
+GitHub Actions workflow (review-ci.yml)
+PyGithub API integration for PR posting
+Static Analysis (Clang-based):
+
+✅ Clang-Tidy analyzer
+✅ Clang Static Analyzer (scan-build) support
+✅ Compiler diagnostics capture
+✅ Rule mappings to AUTOSAR/MISRA standards (review-config.yaml)
+Reporting & Integration:
+
+✅ SARIF output (.sarif file format)
+✅ JSON results (results.json)
+✅ GitHub PR inline comments (via PyGithub)
+✅ Check runs & summary reports on PRs
+✅ Baseline management (baseline_manager.py)
+Standards Mapping:
+
+✅ AUTOSAR C++14 rules mapped
+✅ MISRA-internal rules
+✅ Project-specific policies
+❌ Not Yet Implemented (AI/RAG Layer)
+AI & Reasoning:
+
+❌ LLM integration (OpenAI GPT-5.5 / Ollama/Llama)
+❌ LangChain orchestration framework
+❌ Explainable AI reasoning (why issues matter, impact analysis)
+RAG (Retrieval-Augmented Generation):
+
+❌ Sentence Transformers for code embeddings
+❌ FAISS vector store for project knowledge base
+❌ Document retrieval for coding guidelines
+❌ Historical pattern matching
+Advanced Features:
+
+❌ Grouping issues by root cause (AI-based clustering)
+❌ Smart risk prioritization (beyond severity levels)
+❌ Suggested code fixes with explanations
+❌ Project context understanding
+Reporting Enhancements:
+
+❌ HTML reports
+❌ Excel reports (only markdown currently)
+❌ Confidence scoring
+❌ Prompt logging & audit trails
